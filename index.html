@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="أسطوانتي — نظام متكامل لإدارة محطة الغاز يعمل على الآيفون والأندرويد والكمبيوتر بدون إنترنت." />
+  <meta name="theme-color" content="#142F3A" />
+
+  <!-- iOS Safari PWA tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="أسطوانتي" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+
+  <!-- Standard icons & manifest -->
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+
+  <title>أسطوانتي — نظام إدارة محطة الغاز</title>
+  <style>
+    :root {
+      --brand: #142F3A;
+      --brand-light: #1D4352;
+      --brand-deep: #0E232C;
+      --gold: #D9AA4D;
+      --gold-dark: #B98A35;
+      --gold-soft: #FFF5DC;
+      --gold-ink: #8C6418;
+      --success: #16845B;
+      --success-soft: #E6F4EE;
+      --danger: #B5473C;
+      --danger-soft: #FCECEB;
+      --bg: #F3F5F6;
+      --surface: #FFFFFF;
+      --surface-alt: #EDF1F3;
+      --text: #142F3A;
+      --muted: #5F7077;
+      --border: #DCE3E6;
+      --shadow: 0 2px 10px rgba(20, 47, 58, 0.06);
+      --shadow-lg: 0 12px 30px rgba(20, 47, 58, 0.14);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Arabic", "Segoe UI", "Tahoma", "Arial", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100%;
+    }
+
+    body {
+      padding-bottom: calc(82px + var(--safe-bottom));
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(145deg, var(--brand) 0%, var(--brand-light) 100%);
+      color: #fff;
+      padding: calc(14px + var(--safe-top)) 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 16px rgba(14, 35, 44, 0.18);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1.5px solid rgba(217, 170, 77, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.11);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .icon-btn:active { transform: scale(0.96); }
+
+    /* Desktop / Tablet Top Nav */
+    .top-nav {
+      display: none;
+      background: var(--brand-deep);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .top-nav-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 6px 16px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .top-nav-inner::-webkit-scrollbar { display: none; }
+
+    .top-nav-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.8);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .top-nav-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    .top-nav-btn.active {
+      background: rgba(217, 170, 77, 0.2);
+      color: var(--gold);
+    }
+
+    /* Main Content */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--brand);
+      margin: 4px 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold-dark);
+      margin: 18px 0 10px;
+    }
+
+    /* Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+
+    .card.clickable {
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .card.clickable:hover {
+      border-color: var(--gold);
+      box-shadow: 0 4px 14px rgba(185, 138, 53, 0.14);
+    }
+
+    .card.clickable:active { transform: scale(0.99); }
+
+    .card.selected {
+      border: 2px solid var(--gold-dark);
+      background: #FFFBF0;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--success);
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .kpi-value.danger { color: var(--danger); }
+    .kpi-value.gold { color: var(--gold-dark); }
+    .kpi-value.brand { color: var(--brand); }
+
+    .note {
+      background: var(--gold-soft);
+      color: var(--gold-ink);
+      border: 1px solid #F2DFAF;
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 26px 14px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.1s ease, filter 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:hover { filter: brightness(1.04); }
+
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-gold { background: var(--gold-dark); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--brand);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-sm {
+      width: auto;
+      padding: 7px 13px;
+      font-size: 13px;
+      border-radius: 9px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-sm.gold { background: var(--gold-dark); color: #fff; }
+    .btn-sm.brand { background: var(--brand); color: #fff; }
+    .btn-sm.danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-sm.muted { background: var(--surface-alt); color: var(--brand); }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 8px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: var(--surface-alt);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14.5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--gold-dark);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(185, 138, 53, 0.25);
+    }
+
+    /* Inputs */
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .input-wide {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 16px;
+      color: var(--text);
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-wide:focus, .input-num:focus {
+      border-color: var(--gold-dark);
+      box-shadow: 0 0 0 3px rgba(217, 170, 77, 0.2);
+    }
+
+    .size-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .size-info { min-width: 0; }
+    .size-name { font-size: 16px; font-weight: 800; color: var(--brand); }
+    .size-price { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .stepper-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--brand);
+      font-size: 19px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stepper-btn:active { background: var(--border); }
+
+    .input-num {
+      width: 72px;
+      text-align: center;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--brand);
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .input-num.wide { width: 104px; }
+
+    /* Invoice Items */
+    .inv-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge.retail { background: var(--success-soft); color: var(--success); }
+    .badge.merchant { background: var(--gold-soft); color: var(--gold-ink); }
+    .badge.debt { background: var(--danger-soft); color: var(--danger); }
+
+    .inv-item {
+      font-size: 13.5px;
+      color: var(--text);
+      padding: 3px 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px dashed #EAEFF1;
+    }
+
+    .inv-item:last-of-type { border-bottom: none; }
+
+    .inv-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .inv-total {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--success);
+      margin-top: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .link-text {
+      color: var(--gold-dark);
+      font-weight: 700;
+      font-size: 13px;
+      margin-top: 8px;
+      display: inline-block;
+    }
+
+    /* Mobile Bottom Tab Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 4px calc(8px + var(--safe-bottom));
+      z-index: 45;
+      box-shadow: 0 -4px 16px rgba(20, 47, 58, 0.07);
+    }
+
+    .bnav-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .bnav-btn svg {
+      width: 21px;
+      height: 21px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .bnav-btn.active {
+      color: var(--brand);
+      font-weight: 800;
+    }
+
+    .bnav-btn.active .bnav-icon-wrap {
+      background: var(--gold-soft);
+      color: var(--gold-dark);
+    }
+
+    .bnav-icon-wrap {
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: calc(74px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      width: calc(100% - 32px);
+      max-width: 420px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: var(--brand);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      animation: slideDown 0.2s ease;
+    }
+
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--danger); }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 35, 44, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+      max-height: 86vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-title {
+      margin: 0 0 10px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--brand);
+    }
+
+    .modal-body {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+
+    .install-step {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      font-size: 13.5px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px dashed #EAEFF1;
+      font-size: 14px;
+    }
+
+    .summary-row:last-child { border-bottom: none; }
+
+    @media (min-width: 680px) {
+      body { padding-bottom: 24px; }
+      .top-nav { display: block; }
+      .bottom-nav { display: none; }
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .actions-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .app-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 18px 0 6px;
+    }
+
+    .hidden-input { display: none; }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <img src="./icons/apple-touch-icon.png" alt="شعار أسطوانتي" class="brand-icon" />
+        <div>
+          <h1 class="brand-title">أسطوانتي</h1>
+          <p class="brand-sub">نظام إدارة محطة الغاز</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btnInstallHelp" title="تثبيت على الهاتف">📲 تثبيت</button>
+        <button type="button" class="icon-btn" id="btnSettings" title="النسخ الاحتياطي">⚙️</button>
+      </div>
+    </div>
+    <nav class="top-nav" aria-label="التنقل الرئيسي">
+      <div class="top-nav-inner" id="topNav"></div>
+    </nav>
+  </header>
+
+  <main class="container" id="app"></main>
+
+  <footer class="app-footer">أسطوانتي © 2026 — يعمل محلياً وبدون إنترنت</footer>
+
+  <nav class="bottom-nav" id="bottomNav" aria-label="شريط التنقل السفلي"></nav>
+
+  <div class="toast-container" id="toasts"></div>
+
+  <!-- Generic Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="btn-row" id="modalActions"></div>
+    </div>
+  </div>
+
+  <input type="file" accept="application/json,.json" id="importFileInput" class="hidden-input" />
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'ostowanti_pwa_data_v1';
+      const SIZES = ['12 كيلو', '5 كيلو', '2.5 كيلو', '1.5 كيلو'];
+      const INITIAL_RETAIL = ['90', '45', '25', '18'];
+      const INITIAL_WHOLESALE = ['85', '40', '22', '15'];
+
+      const NAV_ITEMS = [
+        { id: 'home', label: 'الرئيسية', icon: '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>' },
+        { id: 'sale', label: 'تعبئة وبيع', icon: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>' },
+        { id: 'cashbox', label: 'الصندوق', icon: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>' },
+        { id: 'merchants', label: 'التجار', icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>' },
+        { id: 'tank', label: 'الخزان', icon: '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>' },
+        { id: 'prices', label: 'الأسعار', icon: '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/>' },
+        { id: 'reports', label: 'التقارير', icon: '<path d="M18 20V10M12 20V4M6 20v-6"/>' },
+      ];
+
+      // Helpers
+      function toEnglishDigits(v) {
+        return String(v == null ? '' : v)
+          .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+          .replace(/[٫،,]/g, '.');
+      }
+
+      function parseStrictNonNegative(v, allowEmpty) {
+        const cleaned = toEnglishDigits(v).trim();
+        if (cleaned === '') return allowEmpty ? 0 : null;
+        if (!/^\d+(\.\d+)?$/.test(cleaned)) return null;
+        const n = Number(cleaned);
+        return Number.isFinite(n) && n >= 0 ? n : null;
+      }
+
+      function num(v) {
+        const p = parseStrictNonNegative(v, true);
+        return p === null ? 0 : p;
+      }
+
+      function roundMoney(n) {
+        const r = Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+        return Math.abs(r) < 0.005 ? 0 : r;
+      }
+
+      function money(n) {
+        return roundMoney(n).toFixed(2) + ' ₪';
+      }
+
+      function sanitizeDecimal(v) {
+        const c = toEnglishDigits(v).replace(/[^0-9.]/g, '');
+        const p = c.split('.');
+        return p.length <= 2 ? c : p[0] + '.' + p.slice(1).join('');
+      }
+
+      function sanitizeInt(v) {
+        return toEnglishDigits(v).replace(/[^0-9]/g, '');
+      }
+
+      function todayKey() {
+        const d = new Date();
+        return (
+          d.getFullYear() +
+          '-' +
+          String(d.getMonth() + 1).padStart(2, '0') +
+          '-' +
+          String(d.getDate()).padStart(2, '0')
+        );
+      }
+
+      function nowText() {
+        return new Date().toLocaleString('ar', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+      }
+
+      function makeId() {
+        return Date.now() + '-' + Math.floor(Math.random() * 10000);
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Persisted state
+      let data = {
+        sales: [],
+        merchants: [],
+        payments: [],
+        expenses: [],
+        tank: '0',
+        tankReadings: [],
+        retail: [...INITIAL_RETAIL],
+        wholesale: [...INITIAL_WHOLESALE],
+      };
+
+      // UI state
+      const ui = {
+        page: 'home',
+        type: 'مفرق',
+        qty: ['0', '0', '0', '0'],
+        cashPaid: '',
+        visaPaid: '',
+        saleMerchantId: null,
+        detailMerchantId: null,
+        newName: '',
+        newPhone: '',
+        merchantEdits: [...INITIAL_WHOLESALE],
+        paymentCash: '',
+        paymentVisa: '',
+        expenseName: '',
+        expenseAmount: '',
+        expenseMethod: 'نقد',
+        tankInput: '0',
+        editRetail: [...INITIAL_RETAIL],
+        editWholesale: [...INITIAL_WHOLESALE],
+        cashboxScope: 'today',
+        merchantSearch: '',
+      };
+
+      let deferredInstallPrompt = null;
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.sales)) data.sales = parsed.sales;
+          if (Array.isArray(parsed.merchants)) data.merchants = parsed.merchants;
+          if (Array.isArray(parsed.payments)) data.payments = parsed.payments;
+          if (Array.isArray(parsed.expenses)) data.expenses = parsed.expenses;
+          if (typeof parsed.tank === 'string') data.tank = parsed.tank;
+          if (Array.isArray(parsed.tankReadings)) data.tankReadings = parsed.tankReadings;
+          if (Array.isArray(parsed.retail) && parsed.retail.length === SIZES.length) data.retail = parsed.retail;
+          if (Array.isArray(parsed.wholesale) && parsed.wholesale.length === SIZES.length) data.wholesale = parsed.wholesale;
+        } catch (err) {
+          showToast('تعذر قراءة البيانات المحفوظة', 'error');
+        }
+      }
+
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (err) {
+          showToast('تعذر حفظ البيانات محلياً (المساحة ممتلئة)', 'error');
+        }
+      }
+
+      function showToast(msg, kind) {
+        const container = document.getElementById('toasts');
+        const el = document.createElement('div');
+        el.className = 'toast' + (kind ? ' ' + kind : '');
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 2400);
+      }
+
+      function openModal(title, htmlBody, buttons) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalBody').innerHTML = htmlBody;
+        const actions = document.getElementById('modalActions');
+        actions.innerHTML = '';
+        buttons.forEach((b) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn ' + (b.className || 'btn-primary');
+          btn.style.flex = '1';
+          btn.textContent = b.label;
+          btn.onclick = () => {
+            closeModal();
+            if (b.onClick) b.onClick();
+          };
+          actions.appendChild(btn);
+        });
+        document.getElementById('modalBackdrop').classList.add('open');
+      }
+
+      function closeModal() {
+        document.getElementById('modalBackdrop').classList.remove('open');
+      }
+
+      document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modalBackdrop') closeModal();
+      });
+
+      // Domain calculations
+      function merchantBalance(id) {
+        const inv = data.sales
+          .filter((s) => s.merchantId === id)
+          .reduce((sum, s) => sum + (s.total - s.paidNow), 0);
+        const rec = data.payments
+          .filter((p) => p.merchantId === id)
+          .reduce((sum, p) => sum + p.amount, 0);
+        return roundMoney(inv - rec);
+      }
+
+      function formatInvNo(s) {
+        return s.invoiceNo ? '#' + s.invoiceNo : '#' + String(s.id).slice(-6);
+      }
+
+      function currentSalePrices() {
+        if (ui.type === 'مفرق') return data.retail;
+        const m = data.merchants.find((x) => x.id === ui.saleMerchantId);
+        return m ? m.prices : data.wholesale;
+      }
+
+      function getSaleTotals() {
+        const prices = currentSalePrices();
+        const total = roundMoney(
+          ui.qty.reduce((sum, q, i) => sum + num(q) * num(prices[i]), 0)
+        );
+        const count = ui.qty.reduce((sum, q) => sum + num(q), 0);
+        const cash = num(ui.cashPaid);
+        const visa = num(ui.visaPaid);
+        const paidNow = roundMoney(cash + visa);
+        const remaining = roundMoney(Math.max(0, total - paidNow));
+        return { prices, total, count, cash, visa, paidNow, remaining };
+      }
+
+      function resetSale() {
+        ui.qty = ['0', '0', '0', '0'];
+        ui.cashPaid = '';
+        ui.visaPaid = '';
+        ui.saleMerchantId = null;
+      }
+
+      function go(page) {
+        if (page === 'prices') {
+          ui.editRetail = [...data.retail];
+          ui.editWholesale = [...data.wholesale];
+        } else if (page === 'tankEdit') {
+          ui.tankInput = data.tank;
+        } else if (page === 'addExpense') {
+          ui.expenseName = '';
+          ui.expenseAmount = '';
+          ui.expenseMethod = 'نقد';
+        } else if (page === 'addMerchant') {
+          ui.newName = '';
+          ui.newPhone = '';
+        }
+        ui.page = page;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function shareInvoice(invoice) {
+        const lines = [
+          'أسطوانتي - فاتورة تعبئة ' + formatInvNo(invoice),
+          'النوع: ' + invoice.type,
+          invoice.merchantName ? 'التاجر: ' + invoice.merchantName : null,
+          'التاريخ: ' + invoice.date,
+          '----------------',
+          ...invoice.items.map((x) => `${x.name} × ${x.qty} × ${x.price} = ${money(x.total)}`),
+          '----------------',
+          'الإجمالي: ' + money(invoice.total),
+          'نقد: ' + money(invoice.cashPaid) + ' | فيزا: ' + money(invoice.visaPaid),
+          'المتبقي: ' + money(Math.max(0, invoice.total - invoice.paidNow)),
+        ].filter(Boolean);
+        const text = lines.join('\n');
+
+        if (navigator.share) {
+          navigator.share({ title: 'فاتورة ' + formatInvNo(invoice), text }).catch(() => {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(text)
+            .then(() => showToast('تم نسخ الإيصال للحافظة', 'success'))
+            .catch(() => openModal('نص الفاتورة', `<pre style="white-space:pre-wrap;font-family:inherit;margin:0">${escapeHtml(text)}</pre>`, [{ label: 'إغلاق' }]));
+        } else {
+          openModal('نص الفاتورة', `<pre style="white-space:pre-wrap;font-family:inherit;margin:0">${escapeHtml(text)}</pre>`, [{ label: 'إغلاق' }]);
+        }
+      }
+
+      function exportBackup() {
+        const blob = new Blob([JSON.stringify({ app: 'ostowanti', exportedAt: new Date().toISOString(), ...data }, null, 2)], {
+          type: 'application/json',
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ostowanti-backup-${todayKey()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('تم تنزيل النسخة الاحتياطية', 'success');
+      }
+
+      function openSettingsModal() {
+        openModal(
+          'إعدادات والنسخ الاحتياطي',
+          `<p style="margin-top:0;color:var(--muted)">جميع بياناتك محفوظة بأمان على هذا الجهاز فقط (${data.sales.length} فاتورة، ${data.merchants.length} تاجر). يُنصح بتنزيل نسخة احتياطية دورياً.</p>
+           <div class="btn-stack">
+             <button type="button" class="btn btn-primary" id="mdlExportBtn">⬇️ تنزيل نسخة احتياطية (JSON)</button>
+             <button type="button" class="btn btn-outline" id="mdlImportBtn">⬆️ استعادة نسخة احتياطية</button>
+           </div>`,
+          [{ label: 'إغلاق', className: 'btn-outline' }]
+        );
+        document.getElementById('mdlExportBtn').onclick = () => {
+          closeModal();
+          exportBackup();
+        };
+        document.getElementById('mdlImportBtn').onclick = () => {
+          closeModal();
+          document.getElementById('importFileInput').click();
+        };
+      }
+
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!Array.isArray(parsed.sales) || !Array.isArray(parsed.merchants)) {
+              showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+              return;
+            }
+            openModal(
+              'استعادة البيانات',
+              `سيتم استبدال البيانات الحالية بمحتوى الملف (${parsed.sales.length} فاتورة و ${parsed.merchants.length} تاجر). هل تريد المتابعة؟`,
+              [
+                { label: 'إلغاء', className: 'btn-outline' },
+                {
+                  label: 'استعادة',
+                  className: 'btn-gold',
+                  onClick: () => {
+                    data.sales = parsed.sales || [];
+                    data.merchants = parsed.merchants || [];
+                    data.payments = parsed.payments || [];
+                    data.expenses = parsed.expenses || [];
+                    data.tank = typeof parsed.tank === 'string' ? parsed.tank : '0';
+                    data.tankReadings = parsed.tankReadings || [];
+                    data.retail =
+                      Array.isArray(parsed.retail) && parsed.retail.length === SIZES.length
+                        ? parsed.retail
+                        : [...INITIAL_RETAIL];
+                    data.wholesale =
+                      Array.isArray(parsed.wholesale) && parsed.wholesale.length === SIZES.length
+                        ? parsed.wholesale
+                        : [...INITIAL_WHOLESALE];
+                    persist();
+                    showToast('تمت استعادة البيانات بنجاح', 'success');
+                    go('home');
+                  },
+                },
+              ]
+            );
+          } catch {
+            showToast('تعذر قراءة ملف JSON', 'error');
+          } finally {
+            e.target.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      function openInstallModal() {
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        const buttons = [{ label: 'حسناً', className: 'btn-primary' }];
+        if (deferredInstallPrompt) {
+          buttons.unshift({
+            label: 'تثبيت الآن',
+            className: 'btn-gold',
+            onClick: async () => {
+              deferredInstallPrompt.prompt();
+              await deferredInstallPrompt.userChoice;
+              deferredInstallPrompt = null;
+            },
+          });
+        }
+        openModal(
+          'تثبيت أسطوانتي كتطبيق',
+          `<div class="install-step"><strong>📱 على الآيفون (iOS / Safari):</strong><br/>1. افتح الرابط باستخدام متصفح <b>Safari</b>.<br/>2. اضغط زر <b>المشاركة</b> (مربع يخرج منه سهم للأعلى).<br/>3. اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>إضافة</b>.</div>
+           <div class="install-step"><strong>🤖 على الأندرويد (Chrome):</strong><br/>1. اضغط قائمة النقاط الثلاث <b>⋮</b> أعلى المتصفح.<br/>2. اختر <b>«تثبيت التطبيق»</b> أو <b>«الإضافة إلى الشاشة الرئيسية»</b>.</div>
+           <div class="install-step"><strong>💻 على الكمبيوتر (Chrome / Edge):</strong><br/>اضغط أيقونة التثبيت في شريط العنوان ليفتح التطبيق في نافذة مستقلة ويعمل بدون إنترنت.</div>
+           ${isIOS ? '<p style="font-size:12.5px;color:var(--gold-ink);margin:6px 0 0">أنت تستخدم جهاز iOS — استخدم Safari لإضافة الأيقونة مباشرة للشاشة الرئيسية.</p>' : ''}`,
+          buttons
+        );
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
+      document.getElementById('btnInstallHelp').onclick = openInstallModal;
+      document.getElementById('btnSettings').onclick = openSettingsModal;
+
+      // Render Navigation
+      function renderNav() {
+        const activeTab =
+          ui.page === 'addExpense'
+            ? 'cashbox'
+            : ui.page === 'tankEdit'
+            ? 'tank'
+            : ui.page === 'addMerchant' || ui.page === 'merchantDetail'
+            ? 'merchants'
+            : ui.page;
+
+        const topNav = document.getElementById('topNav');
+        topNav.innerHTML = NAV_ITEMS.map(
+          (n) => `<button type="button" class="top-nav-btn ${activeTab === n.id ? 'active' : ''}" data-nav="${n.id}">${n.label}</button>`
+        ).join('');
+        topNav.querySelectorAll('[data-nav]').forEach((b) => {
+          b.onclick = () => go(b.dataset.nav);
+        });
+
+        const mobileTabs = NAV_ITEMS.filter((x) =>
+          ['home', 'sale', 'cashbox', 'merchants', 'reports'].includes(x.id)
+        );
+        const bottomNav = document.getElementById('bottomNav');
+        bottomNav.innerHTML = mobileTabs
+          .map(
+            (n) => `<button type="button" class="bnav-btn ${activeTab === n.id ? 'active' : ''}" data-nav="${n.id}">
+              <span class="bnav-icon-wrap"><svg viewBox="0 0 24 24">${n.icon}</svg></span>
+              <span>${n.label}</span>
+            </button>`
+          )
+          .join('');
+        bottomNav.querySelectorAll('[data-nav]').forEach((b) => {
+          b.onclick = () => go(b.dataset.nav);
+        });
+      }
+
+      function invoiceCardHtml(s) {
+        const rem = roundMoney(Math.max(0, s.total - s.paidNow));
+        return `<div class="card">
+          <div class="inv-head">
+            <div>
+              <strong>فاتورة ${formatInvNo(s)}</strong>
+              <span class="badge ${s.type === 'مفرق' ? 'retail' : 'merchant'}">${escapeHtml(s.type)}</span>
+              ${rem > 0 ? `<span class="badge debt">ذمة ${money(rem)}</span>` : ''}
+            </div>
+            <span style="font-size:12px;color:var(--muted)">${escapeHtml(s.date)}</span>
+          </div>
+          ${s.merchantName ? `<div style="font-size:13.5px;font-weight:700;margin-bottom:6px;color:var(--brand)">التاجر: ${escapeHtml(s.merchantName)}</div>` : ''}
+          ${s.items
+            .map(
+              (x) => `<div class="inv-item"><span>${escapeHtml(x.name)} × ${x.qty} × ${x.price}</span><strong>${money(x.total)}</strong></div>`
+            )
+            .join('')}
+          <div class="inv-total">${money(s.total)}</div>
+          <div class="inv-meta">نقد: ${money(s.cashPaid)} &nbsp;|&nbsp; فيزا: ${money(s.visaPaid)} &nbsp;|&nbsp; المتبقي: ${money(rem)}</div>
+          <div class="btn-row">
+            <button type="button" class="btn-sm gold" data-share-inv="${escapeHtml(s.id)}">📤 مشاركة</button>
+            <button type="button" class="btn-sm danger" data-del-inv="${escapeHtml(s.id)}">حذف</button>
+          </div>
+        </div>`;
+      }
+
+      function bindInvoiceActions(root) {
+        root.querySelectorAll('[data-share-inv]').forEach((b) => {
+          b.onclick = () => {
+            const inv = data.sales.find((s) => String(s.id) === b.dataset.shareInv);
+            if (inv) shareInvoice(inv);
+          };
+        });
+        root.querySelectorAll('[data-del-inv]').forEach((b) => {
+          b.onclick = () => {
+            const inv = data.sales.find((s) => String(s.id) === b.dataset.delInv);
+            if (!inv) return;
+            openModal('تأكيد الحذف', `هل تريد حذف الفاتورة ${formatInvNo(inv)}؟`, [
+              { label: 'إلغاء', className: 'btn-outline' },
+              {
+                label: 'حذف',
+                className: 'btn-danger',
+                onClick: () => {
+                  data.sales = data.sales.filter((s) => s.id !== inv.id);
+                  persist();
+                  showToast('تم حذف الفاتورة');
+                  render();
+                },
+              },
+            ]);
+          };
+        });
+      }
+
+      // Views
+      function renderHome(root) {
+        const totalSales = roundMoney(data.sales.reduce((a, s) => a + s.total, 0));
+        const totalPaid = roundMoney(data.sales.reduce((a, s) => a + s.paidNow, 0));
+        const countAll = data.sales.reduce((sum, s) => sum + s.items.reduce((a, x) => a + x.qty, 0), 0);
+        const totalDebt = roundMoney(data.merchants.reduce((a, m) => a + merchantBalance(m.id), 0));
+
+        root.innerHTML = `
+          <h2 class="page-title">لوحة المحطة</h2>
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">إجمالي الفواتير</div><div class="kpi-value">${money(totalSales)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">المدفوع عند الإصدار</div><div class="kpi-value">${money(totalPaid)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">ديون التجار</div><div class="kpi-value ${totalDebt > 0 ? 'danger' : ''}">${money(totalDebt)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">عدد الفواتير</div><div class="kpi-value brand">${data.sales.length}</div></div>
+            <div class="kpi-card"><div class="kpi-label">إجمالي التعبئات</div><div class="kpi-value brand">${countAll} أسطوانة</div></div>
+            <div class="kpi-card"><div class="kpi-label">آخر قراءة للخزان</div><div class="kpi-value gold">${escapeHtml(data.tank)} طن</div></div>
+          </div>
+
+          <div class="actions-grid">
+            <button type="button" class="btn btn-gold" data-go="sale">＋ فاتورة جديدة</button>
+            <button type="button" class="btn btn-primary" data-go="cashbox">الصندوق اليومي</button>
+            <button type="button" class="btn btn-outline" data-go="tank">الخزان (${escapeHtml(data.tank)})</button>
+            <button type="button" class="btn btn-outline" data-go="prices">الأسعار</button>
+          </div>
+
+          <h3 class="section-title">آخر الفواتير</h3>
+          ${data.sales.length === 0 ? '<div class="empty-state">لا توجد فواتير حتى الآن. ابدأ بإنشاء أول فاتورة تعبئة.</div>' : data.sales.slice(0, 10).map(invoiceCardHtml).join('')}
+        `;
+
+        root.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => go(b.dataset.go)));
+        bindInvoiceActions(root);
+      }
+
+      function renderSale(root) {
+        const { prices, total, count, paidNow, remaining } = getSaleTotals();
+
+        root.innerHTML = `
+          <h2 class="page-title">فاتورة تعبئة جديدة</h2>
+          <div class="note">أدخل الكميات الفعلية. يمكن إضافة أكثر من حجم في نفس الفاتورة. زبون المفرق لا يُسجل عليه دين.</div>
+
+          <div class="segmented">
+            <button type="button" class="seg-btn ${ui.type === 'مفرق' ? 'active' : ''}" data-type="مفرق">مفرق</button>
+            <button type="button" class="seg-btn ${ui.type === 'تاجر' ? 'active' : ''}" data-type="تاجر">تاجر</button>
+          </div>
+
+          ${
+            ui.type === 'تاجر'
+              ? `<h3 class="section-title">اختر التاجر</h3>
+                 ${
+                   data.merchants.length === 0
+                     ? `<div class="empty-state">لا يوجد تجار بعد.<div style="margin-top:10px"><button type="button" class="btn-sm gold" id="goAddMerchant">＋ إضافة تاجر</button></div></div>`
+                     : data.merchants
+                         .map(
+                           (m) => `<div class="card clickable ${ui.saleMerchantId === m.id ? 'selected' : ''}" data-pick-merchant="${escapeHtml(m.id)}">
+                             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                               <strong style="font-size:15.5px">${escapeHtml(m.name)}</strong>
+                               <span style="font-size:13px;font-weight:700;color:${merchantBalance(m.id) > 0 ? 'var(--danger)' : 'var(--success)'}">الرصيد: ${money(merchantBalance(m.id))}</span>
+                             </div>
+                             ${ui.saleMerchantId === m.id ? '<span class="link-text">تم اختيار التاجر ✓</span>' : ''}
+                           </div>`
+                         )
+                         .join('')
+                 }`
+              : ''
+          }
+
+          <h3 class="section-title">الأحجام والكميات</h3>
+          ${SIZES.map(
+            (s, i) => `<div class="size-row">
+              <div class="size-info">
+                <div class="size-name">${s}</div>
+                <div class="size-price">السعر: ${escapeHtml(prices[i])} ₪</div>
+              </div>
+              <div class="qty-control">
+                <button type="button" class="stepper-btn" data-step-inc="${i}">+</button>
+                <input class="input-num" inputmode="numeric" data-qty="${i}" value="${escapeHtml(ui.qty[i])}" aria-label="كمية ${s}" />
+                <button type="button" class="stepper-btn" data-step-dec="${i}">−</button>
+              </div>
+            </div>`
+          ).join('')}
+
+          <div class="kpi-grid" style="margin-top:14px">
+            <div class="kpi-card"><div class="kpi-label">عدد الأسطوانات</div><div class="kpi-value brand" id="saleCount">${count}</div></div>
+            <div class="kpi-card"><div class="kpi-label">إجمالي الفاتورة</div><div class="kpi-value" id="saleTotal">${money(total)}</div></div>
+          </div>
+
+          <h3 class="section-title">طريقة الدفع</h3>
+          <div class="btn-row" style="margin-bottom:10px">
+            <button type="button" class="btn-sm brand" id="fillCash">كامل نقداً</button>
+            <button type="button" class="btn-sm gold" id="fillVisa">كامل فيزا</button>
+            <button type="button" class="btn-sm muted" id="clearPay">مسح</button>
+          </div>
+
+          <label class="field-label" for="cashPaidInput">المبلغ المدفوع نقداً (₪)</label>
+          <input class="input-wide" id="cashPaidInput" inputmode="decimal" placeholder="0.00" value="${escapeHtml(ui.cashPaid)}" />
+
+          <label class="field-label" for="visaPaidInput">المبلغ المدفوع فيزا (₪)</label>
+          <input class="input-wide" id="visaPaidInput" inputmode="decimal" placeholder="0.00" value="${escapeHtml(ui.visaPaid)}" />
+
+          <div class="card">
+            <div class="summary-row"><span>مجموع المدفوع</span><strong id="salePaid" style="color:var(--success)">${money(paidNow)}</strong></div>
+            <div class="summary-row"><span>المتبقي على الفاتورة</span><strong id="saleRem" style="color:${remaining > 0 ? 'var(--danger)' : 'var(--success)'}">${money(remaining)}</strong></div>
+          </div>
+
+          <div class="btn-stack">
+            <button type="button" class="btn btn-gold" id="saveInvoiceBtn">تأكيد وحفظ فاتورة التعبئة</button>
+            <button type="button" class="btn btn-outline" id="cancelSaleBtn">إلغاء وتفريغ الفاتورة</button>
+          </div>
+        `;
+
+        function syncSaleSummary() {
+          const st = getSaleTotals();
+          document.getElementById('saleCount').textContent = st.count;
+          document.getElementById('saleTotal').textContent = money(st.total);
+          document.getElementById('salePaid').textContent = money(st.paidNow);
+          const remEl = document.getElementById('saleRem');
+          remEl.textContent = money(st.remaining);
+          remEl.style.color = st.remaining > 0 ? 'var(--danger)' : 'var(--success)';
+        }
+
+        root.querySelectorAll('[data-type]').forEach((b) => {
+          b.onclick = () => {
+            ui.type = b.dataset.type;
+            ui.cashPaid = '';
+            ui.visaPaid = '';
+            ui.saleMerchantId = null;
+            render();
+          };
+        });
+
+        const goAddM = document.getElementById('goAddMerchant');
+        if (goAddM) goAddM.onclick = () => go('addMerchant');
+
+        root.querySelectorAll('[data-pick-merchant]').forEach((el) => {
+          el.onclick = () => {
+            ui.saleMerchantId = el.dataset.pickMerchant;
+            render();
+          };
+        });
+
+        root.querySelectorAll('[data-step-inc]').forEach((b) => {
+          b.onclick = () => {
+            const idx = Number(b.dataset.stepInc);
+            ui.qty[idx] = String(num(ui.qty[idx]) + 1);
+            root.querySelector(`[data-qty="${idx}"]`).value = ui.qty[idx];
+            syncSaleSummary();
+          };
+        });
+
+        root.querySelectorAll('[data-step-dec]').forEach((b) => {
+          b.onclick = () => {
+            const idx = Number(b.dataset.stepDec);
+            ui.qty[idx] = String(Math.max(0, num(ui.qty[idx]) - 1));
+            root.querySelector(`[data-qty="${idx}"]`).value = ui.qty[idx];
+            syncSaleSummary();
+          };
+        });
+
+        root.querySelectorAll('[data-qty]').forEach((inp) => {
+          inp.oninput = () => {
+            const idx = Number(inp.dataset.qty);
+            const clean = sanitizeInt(inp.value);
+            inp.value = clean;
+            ui.qty[idx] = clean === '' ? '0' : clean;
+            syncSaleSummary();
+          };
+        });
+
+        const cashInp = document.getElementById('cashPaidInput');
+        const visaInp = document.getElementById('visaPaidInput');
+        cashInp.oninput = () => {
+          ui.cashPaid = sanitizeDecimal(cashInp.value);
+          cashInp.value = ui.cashPaid;
+          syncSaleSummary();
+        };
+        visaInp.oninput = () => {
+          ui.visaPaid = sanitizeDecimal(visaInp.value);
+          visaInp.value = ui.visaPaid;
+          syncSaleSummary();
+        };
+
+        document.getElementById('fillCash').onclick = () => {
+          const st = getSaleTotals();
+          ui.cashPaid = st.total > 0 ? String(st.total) : '';
+          ui.visaPaid = '';
+          cashInp.value = ui.cashPaid;
+          visaInp.value = '';
+          syncSaleSummary();
+        };
+
+        document.getElementById('fillVisa').onclick = () => {
+          const st = getSaleTotals();
+          ui.visaPaid = st.total > 0 ? String(st.total) : '';
+          ui.cashPaid = '';
+          visaInp.value = ui.visaPaid;
+          cashInp.value = '';
+          syncSaleSummary();
+        };
+
+        document.getElementById('clearPay').onclick = () => {
+          ui.cashPaid = '';
+          ui.visaPaid = '';
+          cashInp.value = '';
+          visaInp.value = '';
+          syncSaleSummary();
+        };
+
+        document.getElementById('saveInvoiceBtn').onclick = () => {
+          const st = getSaleTotals();
+          if (st.count === 0) return showToast('أدخل الكميات أولاً', 'error');
+          const m = data.merchants.find((x) => x.id === ui.saleMerchantId);
+          if (ui.type === 'تاجر' && !m) return showToast('اختر التاجر أولاً', 'error');
+
+          const pc = parseStrictNonNegative(ui.cashPaid, true);
+          const pv = parseStrictNonNegative(ui.visaPaid, true);
+          if (pc === null || pv === null) return showToast('تأكد من مبالغ الدفع', 'error');
+
+          if (ui.type === 'مفرق' && Math.abs(st.paidNow - st.total) > 0.009) {
+            return openModal(
+              'لا يمكن حفظ الفاتورة',
+              'زبون المفرق لا يُسجل عليه دين. يجب أن يساوي مجموع النقد والفيزا قيمة الفاتورة.',
+              [{ label: 'فهمت' }]
+            );
+          }
+
+          if (ui.type === 'تاجر' && st.paidNow - st.total > 0.009) {
+            return showToast('المبلغ المدفوع أكبر من قيمة الفاتورة', 'error');
+          }
+
+          const nextNo = data.sales.reduce((max, s) => Math.max(max, Number(s.invoiceNo) || 0), 0) + 1;
+          const invoice = {
+            id: makeId(),
+            invoiceNo: nextNo,
+            type: ui.type,
+            merchantId: ui.type === 'تاجر' ? m.id : null,
+            merchantName: ui.type === 'تاجر' ? m.name : null,
+            items: SIZES.map((name, i) => {
+              const q = num(ui.qty[i]);
+              const p = roundMoney(num(st.prices[i]));
+              return { name, qty: q, price: p, total: roundMoney(q * p) };
+            }).filter((x) => x.qty > 0),
+            total: st.total,
+            cashPaid: roundMoney(pc),
+            visaPaid: roundMoney(pv),
+            paidNow: st.paidNow,
+            date: nowText(),
+            day: todayKey(),
+          };
+
+          data.sales.unshift(invoice);
+          persist();
+          resetSale();
+          showToast('تم حفظ فاتورة التعبئة ' + formatInvNo(invoice), 'success');
+          openModal('تم حفظ الفاتورة', `الفاتورة ${formatInvNo(invoice)} بقيمة ${money(invoice.total)} حُفظت بنجاح.`, [
+            { label: 'مشاركة الإيصال', className: 'btn-gold', onClick: () => shareInvoice(invoice) },
+            { label: 'الرئيسية', className: 'btn-primary', onClick: () => go('home') },
+          ]);
+        };
+
+        document.getElementById('cancelSaleBtn').onclick = () => {
+          resetSale();
+          go('home');
+        };
+      }
+
+      function renderCashbox(root) {
+        const day = todayKey();
+        const sSales = ui.cashboxScope === 'today' ? data.sales.filter((s) => s.day === day) : data.sales;
+        const sPays = ui.cashboxScope === 'today' ? data.payments.filter((p) => p.day === day) : data.payments;
+        const sExps = ui.cashboxScope === 'today' ? data.expenses.filter((e) => e.day === day) : data.expenses;
+
+        const cashSales = roundMoney(sSales.reduce((a, s) => a + s.cashPaid, 0));
+        const visaSales = roundMoney(sSales.reduce((a, s) => a + s.visaPaid, 0));
+        const cashPays = roundMoney(sPays.reduce((a, p) => a + p.cashAmount, 0));
+        const visaPays = roundMoney(sPays.reduce((a, p) => a + p.visaAmount, 0));
+        const cashIn = roundMoney(cashSales + cashPays);
+        const visaIn = roundMoney(visaSales + visaPays);
+        const cashExp = roundMoney(sExps.filter((e) => e.method === 'نقد').reduce((a, e) => a + e.amount, 0));
+        const visaExp = roundMoney(sExps.filter((e) => e.method === 'فيزا').reduce((a, e) => a + e.amount, 0));
+        const netCash = roundMoney(cashIn - cashExp);
+        const netVisa = roundMoney(visaIn - visaExp);
+        const totalDebt = roundMoney(data.merchants.reduce((a, m) => a + merchantBalance(m.id), 0));
+
+        root.innerHTML = `
+          <h2 class="page-title">الصندوق</h2>
+          <div class="segmented">
+            <button type="button" class="seg-btn ${ui.cashboxScope === 'today' ? 'active' : ''}" data-scope="today">اليوم فقط</button>
+            <button type="button" class="seg-btn ${ui.cashboxScope === 'all' ? 'active' : ''}" data-scope="all">كل الأيام</button>
+          </div>
+
+          <div class="note">${ui.cashboxScope === 'today' ? 'تعرض هذه الأرقام حركة اليوم الحالي فقط، وتشمل المقبوضات الفعلية وليس الديون غير المسددة.' : 'تعرض هذه الأرقام إجمالي حركة الصندوق لكل الأيام المسجلة.'}</div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">مبيعات نقدية</div><div class="kpi-value">${money(cashSales)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">مبيعات فيزا</div><div class="kpi-value">${money(visaSales)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">تسديد ديون نقداً</div><div class="kpi-value">${money(cashPays)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">تسديد ديون فيزا</div><div class="kpi-value">${money(visaPays)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">إجمالي المقبوضات النقدية</div><div class="kpi-value brand">${money(cashIn)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">إجمالي المقبوضات بالفيزا</div><div class="kpi-value brand">${money(visaIn)}</div></div>
+          </div>
+
+          <h3 class="section-title">المصروفات والصافي</h3>
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">مصروفات نقدية</div><div class="kpi-value danger">${money(cashExp)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">مصروفات فيزا</div><div class="kpi-value danger">${money(visaExp)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">صافي النقد</div><div class="kpi-value">${money(netCash)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">صافي الفيزا</div><div class="kpi-value">${money(netVisa)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">الصافي الكلي</div><div class="kpi-value">${money(netCash + netVisa)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">ديون التجار (ليست نقداً)</div><div class="kpi-value gold">${money(totalDebt)}</div></div>
+          </div>
+
+          <button type="button" class="btn btn-gold" id="btnAddExpense">＋ تسجيل مصروف جديد</button>
+
+          <h3 class="section-title">${ui.cashboxScope === 'today' ? 'مصروفات اليوم المسجلة' : 'كل المصروفات المسجلة'}</h3>
+          ${
+            sExps.length === 0
+              ? '<div class="empty-state">لا توجد مصروفات مسجلة في هذه الفترة.</div>'
+              : sExps
+                  .map(
+                    (e) => `<div class="card">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                        <strong>${escapeHtml(e.name)}</strong>
+                        <span style="color:var(--danger);font-weight:800">${money(e.amount)}</span>
+                      </div>
+                      <div class="inv-meta">الدفع: ${escapeHtml(e.method)} &nbsp;|&nbsp; ${escapeHtml(e.date)}</div>
+                      <div class="btn-row"><button type="button" class="btn-sm danger" data-del-exp="${escapeHtml(e.id)}">حذف</button></div>
+                    </div>`
+                  )
+                  .join('')
+          }
+        `;
+
+        root.querySelectorAll('[data-scope]').forEach((b) => {
+          b.onclick = () => {
+            ui.cashboxScope = b.dataset.scope;
+            render();
+          };
+        });
+        document.getElementById('btnAddExpense').onclick = () => go('addExpense');
+        root.querySelectorAll('[data-del-exp]').forEach((b) => {
+          b.onclick = () => {
+            const exp = data.expenses.find((e) => String(e.id) === b.dataset.delExp);
+            if (!exp) return;
+            openModal('تأكيد الحذف', `هل تريد حذف المصروف «${escapeHtml(exp.name)}»؟`, [
+              { label: 'إلغاء', className: 'btn-outline' },
+              {
+                label: 'حذف',
+                className: 'btn-danger',
+                onClick: () => {
+                  data.expenses = data.expenses.filter((e) => e.id !== exp.id);
+                  persist();
+                  showToast('تم حذف المصروف');
+                  render();
+                },
+              },
+            ]);
+          };
+        });
+      }
+
+      function renderAddExpense(root) {
+        root.innerHTML = `
+          <h2 class="page-title">تسجيل مصروف</h2>
+          <div class="card">
+            <label class="field-label" for="expName">وصف المصروف</label>
+            <input class="input-wide" id="expName" placeholder="مثلاً: ديزل، أجرة نقل، ضيافة..." value="${escapeHtml(ui.expenseName)}" />
+
+            <label class="field-label" for="expAmount">المبلغ (₪)</label>
+            <input class="input-wide" id="expAmount" inputmode="decimal" placeholder="0.00" value="${escapeHtml(ui.expenseAmount)}" />
+
+            <label class="field-label">طريقة الدفع</label>
+            <div class="segmented">
+              <button type="button" class="seg-btn ${ui.expenseMethod === 'نقد' ? 'active' : ''}" data-em="نقد">نقد</button>
+              <button type="button" class="seg-btn ${ui.expenseMethod === 'فيزا' ? 'active' : ''}" data-em="فيزا">فيزا</button>
+            </div>
+          </div>
+          <div class="btn-stack">
+            <button type="button" class="btn btn-gold" id="saveExpBtn">حفظ المصروف</button>
+            <button type="button" class="btn btn-outline" id="cancelExpBtn">إلغاء</button>
+          </div>
+        `;
+        const nameInp = document.getElementById('expName');
+        const amtInp = document.getElementById('expAmount');
+        nameInp.oninput = () => (ui.expenseName = nameInp.value);
+        amtInp.oninput = () => {
+          ui.expenseAmount = sanitizeDecimal(amtInp.value);
+          amtInp.value = ui.expenseAmount;
+        };
+        root.querySelectorAll('[data-em]').forEach((b) => {
+          b.onclick = () => {
+            ui.expenseMethod = b.dataset.em;
+            render();
+          };
+        });
+        document.getElementById('saveExpBtn').onclick = () => {
+          const amt = parseStrictNonNegative(ui.expenseAmount, false);
+          if (!ui.expenseName.trim() || amt === null || amt <= 0) {
+            return showToast('أدخل وصف المصروف ومبلغاً صحيحاً', 'error');
+          }
+          data.expenses.unshift({
+            id: makeId(),
+            name: ui.expenseName.trim(),
+            amount: roundMoney(amt),
+            method: ui.expenseMethod,
+            date: nowText(),
+            day: todayKey(),
+          });
+          persist();
+          showToast('تم تسجيل المصروف', 'success');
+          go('cashbox');
+        };
+        document.getElementById('cancelExpBtn').onclick = () => go('cashbox');
+      }
+
+      function renderTank(root) {
+        root.innerHTML = `
+          <h2 class="page-title">إدارة الخزان</h2>
+          <div class="kpi-card" style="margin-bottom:14px">
+            <div class="kpi-label">آخر قراءة مسجلة</div>
+            <div class="kpi-value gold" style="font-size:28px">${escapeHtml(data.tank)} طن</div>
+          </div>
+          <div class="note">تُدخل قراءة الخزان يدوياً حسب العداد. لا يتم خصم الغاز تلقائياً عند التعبئة.</div>
+          <button type="button" class="btn btn-gold" id="btnTankEdit">＋ تسجيل قراءة جديدة</button>
+
+          <h3 class="section-title">سجل قراءات العداد</h3>
+          ${
+            data.tankReadings.length === 0
+              ? '<div class="empty-state">لا توجد قراءات مسجلة بعد.</div>'
+              : data.tankReadings
+                  .map(
+                    (r) => `<div class="card">
+                      <div style="display:flex;justify-content:space-between;align-items:center">
+                        <strong style="font-size:19px;color:var(--brand)">${r.amount} طن</strong>
+                        <button type="button" class="btn-sm danger" data-del-reading="${escapeHtml(r.id)}">حذف</button>
+                      </div>
+                      <div class="inv-meta">${escapeHtml(r.date)}</div>
+                    </div>`
+                  )
+                  .join('')
+          }
+        `;
+        document.getElementById('btnTankEdit').onclick = () => go('tankEdit');
+        root.querySelectorAll('[data-del-reading]').forEach((b) => {
+          b.onclick = () => {
+            const r = data.tankReadings.find((x) => String(x.id) === b.dataset.delReading);
+            if (!r) return;
+            openModal('تأكيد الحذف', `هل تريد حذف القراءة ${r.amount} طن؟`, [
+              { label: 'إلغاء', className: 'btn-outline' },
+              {
+                label: 'حذف',
+                className: 'btn-danger',
+                onClick: () => {
+                  data.tankReadings = data.tankReadings.filter((x) => x.id !== r.id);
+                  data.tank = data.tankReadings.length > 0 ? String(data.tankReadings[0].amount) : '0';
+                  persist();
+                  showToast('تم حذف القراءة');
+                  render();
+                },
+              },
+            ]);
+          };
+        });
+      }
+
+      function renderTankEdit(root) {
+        root.innerHTML = `
+          <h2 class="page-title">تسجيل قراءة الخزان</h2>
+          <div class="kpi-card" style="margin-bottom:14px">
+            <div class="kpi-label">القراءة السابقة</div>
+            <div class="kpi-value brand">${escapeHtml(data.tank)} طن</div>
+          </div>
+          <div class="card">
+            <label class="field-label" for="tankInp">القراءة الجديدة بالطن</label>
+            <input class="input-wide" id="tankInp" inputmode="decimal" placeholder="مثلاً 72.5" value="${escapeHtml(ui.tankInput)}" />
+          </div>
+          <div class="btn-stack">
+            <button type="button" class="btn btn-gold" id="saveTankBtn">حفظ قراءة العداد</button>
+            <button type="button" class="btn btn-outline" id="cancelTankBtn">إلغاء</button>
+          </div>
+        `;
+        const inp = document.getElementById('tankInp');
+        inp.oninput = () => {
+          ui.tankInput = sanitizeDecimal(inp.value);
+          inp.value = ui.tankInput;
+        };
+        document.getElementById('saveTankBtn').onclick = () => {
+          const val = parseStrictNonNegative(ui.tankInput, false);
+          if (val === null) return showToast('أدخل قراءة صحيحة للخزان', 'error');
+          const rounded = roundMoney(val);
+          data.tank = String(rounded);
+          data.tankReadings.unshift({ id: makeId(), amount: rounded, date: nowText(), day: todayKey() });
+          persist();
+          showToast('تم حفظ قراءة العداد', 'success');
+          go('tank');
+        };
+        document.getElementById('cancelTankBtn').onclick = () => go('tank');
+      }
+
+      function renderMerchants(root) {
+        const q = ui.merchantSearch.trim().toLowerCase();
+        const filtered = q
+          ? data.merchants.filter((m) => m.name.toLowerCase().includes(q) || (m.phone || '').includes(q))
+          : data.merchants;
+
+        root.innerHTML = `
+          <h2 class="page-title">حسابات التجار</h2>
+          <button type="button" class="btn btn-gold" id="btnAddM" style="margin-bottom:12px">＋ إضافة تاجر جديد</button>
+          ${data.merchants.length > 0 ? `<input class="input-wide" id="merchantSearchInp" placeholder="بحث باسم التاجر أو الهاتف..." value="${escapeHtml(ui.merchantSearch)}" />` : ''}
+          ${
+            filtered.length === 0
+              ? '<div class="empty-state">لا يوجد تجار مطابقون.</div>'
+              : filtered
+                  .map((m) => {
+                    const bal = merchantBalance(m.id);
+                    return `<div class="card clickable" data-open-m="${escapeHtml(m.id)}">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                        <div>
+                          <strong style="font-size:16px">${escapeHtml(m.name)}</strong>
+                          ${m.phone ? `<div class="inv-meta" style="margin-top:2px">${escapeHtml(m.phone)}</div>` : ''}
+                        </div>
+                        <div style="font-size:18px;font-weight:800;color:${bal > 0 ? 'var(--danger)' : 'var(--success)'}">${money(bal)}</div>
+                      </div>
+                      <span class="link-text">فتح الحساب ←</span>
+                    </div>`;
+                  })
+                  .join('')
+          }
+        `;
+        document.getElementById('btnAddM').onclick = () => go('addMerchant');
+        const srch = document.getElementById('merchantSearchInp');
+        if (srch) {
+          srch.oninput = () => {
+            ui.merchantSearch = srch.value;
+            render();
+            const again = document.getElementById('merchantSearchInp');
+            if (again) {
+              again.focus();
+              again.setSelectionRange(again.value.length, again.value.length);
+            }
+          };
+        }
+        root.querySelectorAll('[data-open-m]').forEach((el) => {
+          el.onclick = () => {
+            const m = data.merchants.find((x) => String(x.id) === el.dataset.openM);
+            if (!m) return;
+            ui.detailMerchantId = m.id;
+            ui.merchantEdits = [...m.prices];
+            ui.paymentCash = '';
+            ui.paymentVisa = '';
+            go('merchantDetail');
+          };
+        });
+      }
+
+      function renderAddMerchant(root) {
+        root.innerHTML = `
+          <h2 class="page-title">إضافة تاجر جديد</h2>
+          <div class="card">
+            <label class="field-label" for="mName">اسم التاجر</label>
+            <input class="input-wide" id="mName" placeholder="الاسم الكامل" value="${escapeHtml(ui.newName)}" />
+            <label class="field-label" for="mPhone">رقم الهاتف</label>
+            <input class="input-wide" id="mPhone" inputmode="tel" placeholder="059..." value="${escapeHtml(ui.newPhone)}" />
+          </div>
+          <div class="btn-stack">
+            <button type="button" class="btn btn-gold" id="saveMBtn">حفظ التاجر</button>
+            <button type="button" class="btn btn-outline" id="cancelMBtn">إلغاء</button>
+          </div>
+        `;
+        const nInp = document.getElementById('mName');
+        const pInp = document.getElementById('mPhone');
+        nInp.oninput = () => (ui.newName = nInp.value);
+        pInp.oninput = () => (ui.newPhone = pInp.value);
+        document.getElementById('saveMBtn').onclick = () => {
+          const name = ui.newName.trim();
+          if (!name) return showToast('اكتب اسم التاجر', 'error');
+          if (data.merchants.some((m) => m.name.trim().toLowerCase() === name.toLowerCase())) {
+            return showToast('يوجد تاجر مسجل بنفس الاسم', 'error');
+          }
+          data.merchants.push({ id: makeId(), name, phone: ui.newPhone.trim(), prices: [...data.wholesale] });
+          persist();
+          showToast('تمت إضافة التاجر', 'success');
+          go('merchants');
+        };
+        document.getElementById('cancelMBtn').onclick = () => go('merchants');
+      }
+
+      function renderMerchantDetail(root) {
+        const m = data.merchants.find((x) => x.id === ui.detailMerchantId);
+        if (!m) return go('merchants');
+        const bal = merchantBalance(m.id);
+        const mSales = data.sales.filter((s) => s.merchantId === m.id);
+        const mPays = data.payments.filter((p) => p.merchantId === m.id);
+
+        root.innerHTML = `
+          <h2 class="page-title">حساب ${escapeHtml(m.name)}</h2>
+          <div class="kpi-card" style="margin-bottom:14px">
+            <div class="kpi-label">الرصيد المستحق</div>
+            <div class="kpi-value ${bal > 0 ? 'danger' : ''}" style="font-size:26px">${money(bal)}</div>
+          </div>
+
+          <h3 class="section-title">تسجيل دفعة من التاجر</h3>
+          <div class="card">
+            <div class="btn-row" style="margin-top:0;margin-bottom:10px">
+              <button type="button" class="btn-sm brand" id="payFullCash">كامل الدين نقداً</button>
+              <button type="button" class="btn-sm gold" id="payFullVisa">كامل الدين فيزا</button>
+            </div>
+            <label class="field-label" for="pCash">المبلغ نقداً (₪)</label>
+            <input class="input-wide" id="pCash" inputmode="decimal" placeholder="0.00" value="${escapeHtml(ui.paymentCash)}" />
+            <label class="field-label" for="pVisa">المبلغ فيزا (₪)</label>
+            <input class="input-wide" id="pVisa" inputmode="decimal" placeholder="0.00" value="${escapeHtml(ui.paymentVisa)}" />
+            <div class="summary-row"><span>مجموع الدفعة</span><strong id="pTotal" style="color:var(--success)">${money(num(ui.paymentCash) + num(ui.paymentVisa))}</strong></div>
+            <button type="button" class="btn btn-gold" id="savePayBtn" style="margin-top:10px">تسجيل الدفعة</button>
+          </div>
+
+          <h3 class="section-title">أسعار التاجر الخاصة</h3>
+          ${SIZES.map(
+            (s, i) => `<div class="size-row">
+              <div class="size-name">${s}</div>
+              <input class="input-num wide" inputmode="decimal" data-mp="${i}" value="${escapeHtml(ui.merchantEdits[i] ?? '')}" />
+            </div>`
+          ).join('')}
+          <button type="button" class="btn btn-primary" id="saveMPBtn">حفظ أسعار التاجر</button>
+
+          <h3 class="section-title">فواتير التاجر (${mSales.length})</h3>
+          ${mSales.length === 0 ? '<div class="empty-state">لا توجد فواتير لهذا التاجر.</div>' : mSales.map(invoiceCardHtml).join('')}
+
+          <h3 class="section-title">الدفعات المسجلة (${mPays.length})</h3>
+          ${
+            mPays.length === 0
+              ? '<div class="empty-state">لا توجد دفعات مسجلة.</div>'
+              : mPays
+                  .map(
+                    (p) => `<div class="card">
+                      <div style="display:flex;justify-content:space-between;align-items:center">
+                        <strong style="color:var(--success);font-size:18px">${money(p.amount)}</strong>
+                        <button type="button" class="btn-sm danger" data-del-pay="${escapeHtml(p.id)}">حذف</button>
+                      </div>
+                      <div class="inv-meta">نقد: ${money(p.cashAmount)} &nbsp;|&nbsp; فيزا: ${money(p.visaAmount)} &nbsp;|&nbsp; ${escapeHtml(p.date)}</div>
+                    </div>`
+                  )
+                  .join('')
+          }
+
+          <div class="btn-stack" style="margin-top:18px">
+            <button type="button" class="btn btn-danger" id="delMBtn">حذف التاجر</button>
+            <button type="button" class="btn btn-outline" id="backMBtn">رجوع للتجار</button>
+          </div>
+        `;
+
+        const pCash = document.getElementById('pCash');
+        const pVisa = document.getElementById('pVisa');
+        const syncPay = () => {
+          document.getElementById('pTotal').textContent = money(num(ui.paymentCash) + num(ui.paymentVisa));
+        };
+        pCash.oninput = () => {
+          ui.paymentCash = sanitizeDecimal(pCash.value);
+          pCash.value = ui.paymentCash;
+          syncPay();
+        };
+        pVisa.oninput = () => {
+          ui.paymentVisa = sanitizeDecimal(pVisa.value);
+          pVisa.value = ui.paymentVisa;
+          syncPay();
+        };
+        document.getElementById('payFullCash').onclick = () => {
+          ui.paymentCash = bal > 0 ? String(bal) : '';
+          ui.paymentVisa = '';
+          pCash.value = ui.paymentCash;
+          pVisa.value = '';
+          syncPay();
+        };
+        document.getElementById('payFullVisa').onclick = () => {
+          ui.paymentVisa = bal > 0 ? String(bal) : '';
+          ui.paymentCash = '';
+          pVisa.value = ui.paymentVisa;
+          pCash.value = '';
+          syncPay();
+        };
+        document.getElementById('savePayBtn').onclick = () => {
+          const c = parseStrictNonNegative(ui.paymentCash, true);
+          const v = parseStrictNonNegative(ui.paymentVisa, true);
+          if (c === null || v === null) return showToast('تأكد من مبالغ الدفعة', 'error');
+          const amt = roundMoney(c + v);
+          if (amt <= 0) return showToast('أدخل مبلغاً أكبر من صفر', 'error');
+          if (amt - bal > 0.009) return showToast('المبلغ أكبر من الدين المستحق', 'error');
+          data.payments.unshift({
+            id: makeId(),
+            merchantId: m.id,
+            cashAmount: roundMoney(c),
+            visaAmount: roundMoney(v),
+            amount: amt,
+            date: nowText(),
+            day: todayKey(),
+          });
+          persist();
+          ui.paymentCash = '';
+          ui.paymentVisa = '';
+          showToast('تم تسجيل الدفعة', 'success');
+          render();
+        };
+
+        root.querySelectorAll('[data-mp]').forEach((inp) => {
+          inp.oninput = () => {
+            const idx = Number(inp.dataset.mp);
+            ui.merchantEdits[idx] = sanitizeDecimal(inp.value);
+            inp.value = ui.merchantEdits[idx];
+          };
+        });
+        document.getElementById('saveMPBtn').onclick = () => {
+          const parsed = ui.merchantEdits.map((x) => parseStrictNonNegative(x, false));
+          if (parsed.some((x) => x === null)) return showToast('تأكد من جميع الأسعار', 'error');
+          m.prices = parsed.map((x) => String(roundMoney(x)));
+          ui.merchantEdits = [...m.prices];
+          persist();
+          showToast('تم حفظ أسعار التاجر', 'success');
+        };
+
+        bindInvoiceActions(root);
+        root.querySelectorAll('[data-del-pay]').forEach((b) => {
+          b.onclick = () => {
+            const p = data.payments.find((x) => String(x.id) === b.dataset.delPay);
+            if (!p) return;
+            openModal('تأكيد الحذف', `هل تريد حذف الدفعة بقيمة ${money(p.amount)}؟`, [
+              { label: 'إلغاء', className: 'btn-outline' },
+              {
+                label: 'حذف',
+                className: 'btn-danger',
+                onClick: () => {
+                  data.payments = data.payments.filter((x) => x.id !== p.id);
+                  persist();
+                  showToast('تم حذف الدفعة');
+                  render();
+                },
+              },
+            ]);
+          };
+        });
+
+        document.getElementById('delMBtn').onclick = () => {
+          const linked = mSales.length > 0 || mPays.length > 0;
+          if (linked) {
+            return openModal(
+              'لا يمكن الحذف',
+              'هذا التاجر مرتبط بفواتير أو دفعات مسجلة. احذف السجلات المرتبطة أولاً للحفاظ على دقة الحسابات.',
+              [{ label: 'فهمت' }]
+            );
+          }
+          openModal('تأكيد الحذف', `هل تريد حذف التاجر «${escapeHtml(m.name)}»؟`, [
+            { label: 'إلغاء', className: 'btn-outline' },
+            {
+              label: 'حذف',
+              className: 'btn-danger',
+              onClick: () => {
+                data.merchants = data.merchants.filter((x) => x.id !== m.id);
+                persist();
+                showToast('تم حذف التاجر');
+                go('merchants');
+              },
+            },
+          ]);
+        };
+        document.getElementById('backMBtn').onclick = () => go('merchants');
+      }
+
+      function renderPrices(root) {
+        root.innerHTML = `
+          <h2 class="page-title">إدارة الأسعار</h2>
+          <h3 class="section-title">أسعار المفرق</h3>
+          ${SIZES.map(
+            (s, i) => `<div class="size-row">
+              <div class="size-name">${s}</div>
+              <input class="input-num wide" inputmode="decimal" data-rp="${i}" value="${escapeHtml(ui.editRetail[i])}" />
+            </div>`
+          ).join('')}
+
+          <h3 class="section-title">أسعار الجملة الافتراضية</h3>
+          ${SIZES.map(
+            (s, i) => `<div class="size-row">
+              <div class="size-name">${s}</div>
+              <input class="input-num wide" inputmode="decimal" data-wp="${i}" value="${escapeHtml(ui.editWholesale[i])}" />
+            </div>`
+          ).join('')}
+
+          <div class="btn-stack" style="margin-top:14px">
+            <button type="button" class="btn btn-gold" id="savePricesBtn">حفظ الأسعار</button>
+            <button type="button" class="btn btn-outline" id="cancelPricesBtn">إلغاء</button>
+          </div>
+        `;
+        root.querySelectorAll('[data-rp]').forEach((inp) => {
+          inp.oninput = () => {
+            const idx = Number(inp.dataset.rp);
+            ui.editRetail[idx] = sanitizeDecimal(inp.value);
+            inp.value = ui.editRetail[idx];
+          };
+        });
+        root.querySelectorAll('[data-wp]').forEach((inp) => {
+          inp.oninput = () => {
+            const idx = Number(inp.dataset.wp);
+            ui.editWholesale[idx] = sanitizeDecimal(inp.value);
+            inp.value = ui.editWholesale[idx];
+          };
+        });
+        document.getElementById('savePricesBtn').onclick = () => {
+          const r = ui.editRetail.map((x) => parseStrictNonNegative(x, false));
+          const w = ui.editWholesale.map((x) => parseStrictNonNegative(x, false));
+          if ([...r, ...w].some((x) => x === null)) return showToast('تأكد من جميع الأسعار', 'error');
+          data.retail = r.map((x) => String(roundMoney(x)));
+          data.wholesale = w.map((x) => String(roundMoney(x)));
+          persist();
+          showToast('تم حفظ الأسعار الجديدة', 'success');
+          go('home');
+        };
+        document.getElementById('cancelPricesBtn').onclick = () => go('home');
+      }
+
+      function renderReports(root) {
+        const totalSales = roundMoney(data.sales.reduce((a, s) => a + s.total, 0));
+        const totalPaidAtInv = roundMoney(data.sales.reduce((a, s) => a + s.paidNow, 0));
+        const allCash = roundMoney(
+          data.sales.reduce((a, s) => a + s.cashPaid, 0) +
+            data.payments.reduce((a, p) => a + p.cashAmount, 0)
+        );
+        const allVisa = roundMoney(
+          data.sales.reduce((a, s) => a + s.visaPaid, 0) +
+            data.payments.reduce((a, p) => a + p.visaAmount, 0)
+        );
+        const allExp = roundMoney(data.expenses.reduce((a, e) => a + e.amount, 0));
+        const totalDebt = roundMoney(data.merchants.reduce((a, m) => a + merchantBalance(m.id), 0));
+        const countAll = data.sales.reduce((sum, s) => sum + s.items.reduce((a, x) => a + x.qty, 0), 0);
+
+        const sizeRows = SIZES.map((size) => {
+          let qty = 0;
+          let amt = 0;
+          data.sales.forEach((s) => {
+            const it = s.items.find((x) => x.name === size);
+            if (it) {
+              qty += it.qty;
+              amt += it.total;
+            }
+          });
+          return { size, qty, amt: roundMoney(amt) };
+        });
+
+        root.innerHTML = `
+          <h2 class="page-title">تقارير المحطة</h2>
+          <h3 class="section-title">التعبئات حسب الحجم</h3>
+          <div class="kpi-grid">
+            ${sizeRows
+              .map(
+                (r) => `<div class="kpi-card">
+                  <div class="kpi-label">${r.size} — ${r.qty} أسطوانة</div>
+                  <div class="kpi-value">${money(r.amt)}</div>
+                </div>`
+              )
+              .join('')}
+          </div>
+
+          <h3 class="section-title">الملخص المالي الشامل</h3>
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">إجمالي التعبئات</div><div class="kpi-value brand">${countAll} أسطوانة</div></div>
+            <div class="kpi-card"><div class="kpi-label">إجمالي الفواتير</div><div class="kpi-value">${money(totalSales)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">المدفوع عند الإصدار</div><div class="kpi-value">${money(totalPaidAtInv)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">إجمالي المقبوض نقداً</div><div class="kpi-value brand">${money(allCash)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">إجمالي المقبوض فيزا</div><div class="kpi-value brand">${money(allVisa)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">إجمالي المصروفات</div><div class="kpi-value danger">${money(allExp)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">الصافي الكلي</div><div class="kpi-value">${money(allCash + allVisa - allExp)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">ديون التجار المتبقية</div><div class="kpi-value ${totalDebt > 0 ? 'danger' : ''}">${money(totalDebt)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">آخر قراءة للخزان</div><div class="kpi-value gold">${escapeHtml(data.tank)} طن</div></div>
+          </div>
+
+          <div class="btn-stack" style="margin-top:12px">
+            <button type="button" class="btn btn-primary" id="exportRepBtn">⬇️ تصدير نسخة احتياطية (JSON)</button>
+            <button type="button" class="btn btn-outline" id="goPricesBtn">إدارة الأسعار</button>
+            <button type="button" class="btn btn-outline" id="goTankBtn">إدارة الخزان</button>
+          </div>
+        `;
+        document.getElementById('exportRepBtn').onclick = exportBackup;
+        document.getElementById('goPricesBtn').onclick = () => go('prices');
+        document.getElementById('goTankBtn').onclick = () => go('tank');
+      }
+
+      function render() {
+        renderNav();
+        const root = document.getElementById('app');
+        switch (ui.page) {
+          case 'sale': renderSale(root); break;
+          case 'cashbox': renderCashbox(root); break;
+          case 'addExpense': renderAddExpense(root); break;
+          case 'tank': renderTank(root); break;
+          case 'tankEdit': renderTankEdit(root); break;
+          case 'merchants': renderMerchants(root); break;
+          case 'addMerchant': renderAddMerchant(root); break;
+          case 'merchantDetail': renderMerchantDetail(root); break;
+          case 'prices': renderPrices(root); break;
+          case 'reports': renderReports(root); break;
+          default: renderHome(root); break;
+        }
+      }
+
+      // Boot
+      loadData();
+      render();
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
